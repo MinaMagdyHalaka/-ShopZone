@@ -1,0 +1,73 @@
+<div class="orders-page">
+  <div class="orders-header">
+    <h2>Your Orders</h2>
+    <p>Track your previous purchases</p>
+  </div>
+
+  @if (isLoading) {
+    <div class="message-box">
+      <p>Loading orders...</p>
+    </div>
+  } @else {
+    @if (orders.length === 0) {
+      <div class="message-box">
+        <p>No orders yet</p>
+        <a routerLink="/products">Go to Products</a>
+      </div>
+    } @else {
+      <div class="orders-list">
+        @for (order of orders; track order.id) {
+          <div class="order-card">
+            <div class="order-top">
+              <div>
+                <h3>Order #{{ order.id }}</h3>
+                <p class="order-date">{{ order.date }}</p>
+              </div>
+
+              <div class="order-summary">
+                <span [class]="getStatusClass(order.status)">
+                  {{ order.status }}
+                </span>
+                <h4>{{ order.total }} EGP</h4>
+              </div>
+            </div>
+
+            <div class="order-items">
+              <h4>Items</h4>
+
+              @for (item of order.items; track item.productId) {
+                <div class="order-item-row">
+                  <span>{{ item.name }}</span>
+                  <span>Qty: {{ item.quantity }}</span>
+                  <span>{{ item.price }} EGP</span>
+                </div>
+              }
+            </div>
+
+            <div class="order-actions">
+              @if (canCancel(order.status)) {
+                <button
+                  type="button"
+                  class="cancel-btn"
+                  (click)="cancelOrder(order.id)"
+                >
+                  Cancel Order
+                </button>
+              }
+
+              @if (order.status === 'cancelled') {
+                <button
+                  type="button"
+                  class="remove-btn"
+                  (click)="removeOrder(order.id)"
+                >
+                  Remove
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

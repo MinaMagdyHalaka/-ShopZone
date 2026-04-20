@@ -1,0 +1,105 @@
+<div class="products-page">
+  <section class="products-hero">
+    <div>
+      <span class="page-tag">Shop Collection</span>
+      <h1>Find your next favorite product</h1>
+      <p>Browse polished picks across electronics, fashion, home, and sports.</p>
+    </div>
+  </section>
+
+  @if (successMessage) {
+    <div class="toast-message">
+      <span class="toast-icon">OK</span>
+      <span>{{ successMessage }}</span>
+    </div>
+  }
+
+  <section class="filters-section">
+    <div class="filter-card search-card">
+      <label for="search">Search</label>
+      <input
+        id="search"
+        type="text"
+        placeholder="Search by product name..."
+        [(ngModel)]="searchTerm"
+        (input)="filterProducts()"
+      />
+    </div>
+
+    <div class="filter-card category-card">
+      <label for="category">Category</label>
+      <select
+        id="category"
+        [(ngModel)]="selectedCategory"
+        (change)="filterProducts()"
+      >
+        <option value="All">All Categories</option>
+        @for (category of categories; track category) {
+          <option [value]="category">{{ category }}</option>
+        }
+      </select>
+    </div>
+  </section>
+
+  @if (isLoading) {
+    <div class="state-box">
+      <p>Loading products...</p>
+    </div>
+  } @else {
+    @if (filteredProducts.length === 0) {
+      <div class="state-box">
+        <h3>No products found</h3>
+        <p>Try another search term or select a different category.</p>
+      </div>
+    } @else {
+      <section class="products-grid">
+        @for (product of filteredProducts; track product.id) {
+          <article class="product-card">
+            <div class="product-image-wrap">
+              <img [src]="product.image" [alt]="product.name" />
+
+              @if (product.stock === 0) {
+                <span class="stock-badge out-badge">Out of Stock</span>
+              } @else {
+                <span class="stock-badge in-badge">In Stock</span>
+              }
+            </div>
+
+            <div class="product-body">
+              <div class="product-top">
+                <div>
+                  <h3>{{ product.name }}</h3>
+                  <p class="category">{{ product.category }}</p>
+                </div>
+
+                <span class="rating-pill">Star {{ product.rating }}</span>
+              </div>
+
+              <p class="price">{{ product.price }} EGP</p>
+
+              @if (product.stock > 0) {
+                <p class="stock-text">Available: {{ product.stock }}</p>
+              } @else {
+                <p class="stock-text out-text">Currently unavailable</p>
+              }
+
+              <div class="card-actions">
+                <a [routerLink]="['/products', product.id]" class="details-btn">
+                  View Details
+                </a>
+
+                <button
+                  type="button"
+                  (click)="addToCart(product)"
+                  [disabled]="product.stock === 0"
+                >
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </section>
+    }
+  }
+</div>

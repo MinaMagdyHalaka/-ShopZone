@@ -1,0 +1,70 @@
+.profile-page {
+  min-height: calc(100vh - 72px);
+  display: grid;
+  place-items: center;
+  padding: 44px 20px;
+  background:
+    linear-gradient(120deg, rgba(246, 240, 232, 0.92), rgba(238, 247, 244, 0.84)),
+    url("https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1600&q=80");
+  background-size: cover;
+  background-position: center;
+}
+
+.profile-card {
+  width: 100%;
+  max-width: 540px;
+  background: rgba(255, 255, 255, 0.94);
+  padding: 30px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(14px);
+}
+
+.profile-card h2 {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 38px;
+  font-weight: 950;
+}
+
+.subtitle {
+  text-align: center;
+  color: var(--muted);
+  margin: 0 0 24px;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.label {
+  font-weight: 950;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  background: var(--ink);
+  color: white;
+  border-radius: var(--radius);
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  min-height: 48px;
+}

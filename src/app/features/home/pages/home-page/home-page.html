@@ -1,0 +1,109 @@
+<div class="home-page">
+  <section class="announcement-bar">
+    <p>Spring picks are live. Fresh deals across tech, style, home, and sports.</p>
+  </section>
+
+  <section class="hero-section">
+    <div class="hero-content">
+      <span class="hero-tag">Curated Online Store</span>
+      <h1>Shop smarter with a store that feels premium.</h1>
+      <p>
+        Discover everyday essentials and standout products in a clean,
+        polished shopping experience built for quick decisions.
+      </p>
+
+      <div class="hero-actions">
+        <button type="button" class="primary-btn" (click)="startShopping()">
+          Start Shopping
+        </button>
+
+        <a routerLink="/register" class="secondary-btn">Create Account</a>
+      </div>
+
+      <div class="trust-row" aria-label="Store highlights">
+        <span>Fast checkout</span>
+        <span>Curated products</span>
+        <span>Reliable orders</span>
+      </div>
+    </div>
+
+    <div class="hero-showcase">
+      <div class="showcase-card product-highlight">
+        <img
+          src="https://images.unsplash.com/photo-1511556820780-d912e42b4980?auto=format&fit=crop&w=1400&q=80"
+          alt="Premium shopping products"
+        />
+        <div class="highlight-overlay">
+          <span class="paid-badge">Featured</span>
+          <div class="highlight-text">
+            <p>New collection</p>
+            <h3>Essentials selected with care</h3>
+            <span>From 350 EGP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="showcase-card small-card">
+        <h3>Top Categories</h3>
+        <div class="category-list">
+          <span>Electronics</span>
+          <span>Fashion</span>
+          <span>Home</span>
+          <span>Sports</span>
+        </div>
+      </div>
+
+      <div class="showcase-card stats-card">
+        <h2>50+</h2>
+        <p>Customer orders handled every week with a simple flow.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="brands-strip">
+    <div class="brands-icons">
+      <span>S</span>
+      <span>Z</span>
+      <span>+</span>
+    </div>
+    <p>Built for comfortable browsing, clear product choices, and quick checkout.</p>
+  </section>
+
+  <section class="featured-section">
+    <div class="section-heading">
+      <div>
+        <h2>Featured Products</h2>
+        <p>Clean picks selected for you</p>
+      </div>
+
+      <button type="button" class="view-all-link" (click)="startShopping()">
+        View all
+      </button>
+    </div>
+
+    <div class="featured-grid">
+      @for (item of featuredProducts; track item.name) {
+        <div class="featured-card">
+          <img [src]="item.image" [alt]="item.name" />
+          <div class="featured-card-content">
+            <h3>{{ item.name }}</h3>
+            <p>{{ item.price }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="cta-card">
+      <div>
+        <h2>Ready to upgrade your shopping experience?</h2>
+        <p>Explore curated products and place your next order in minutes.</p>
+      </div>
+
+      <button type="button" class="primary-btn" (click)="startShopping()">
+        Browse Products
+      </button>
+    </div>
+  </section>
+</div>

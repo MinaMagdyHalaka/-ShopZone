@@ -1,0 +1,51 @@
+<nav class="navbar">
+  <div class="nav-left">
+    <a routerLink="/" class="brand">
+      <span class="brand-mark">S</span>
+      <span class="brand-text">
+        <span class="brand-light">Shop</span><span class="brand-bold">Zone</span>
+      </span>
+    </a>
+  </div>
+
+  <div class="nav-center">
+    @if (!isLoggedIn) {
+      <a routerLink="/" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">
+        Home
+      </a>
+      <a routerLink="/products" routerLinkActive="active-link">Shop</a>
+      <a routerLink="/login" routerLinkActive="active-link">Login</a>
+    }
+
+    @if (isLoggedIn) {
+      <a routerLink="/" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">
+        Home
+      </a>
+      <a routerLink="/products" routerLinkActive="active-link">Products</a>
+
+      <a routerLink="/cart" routerLinkActive="active-link" class="cart-link">
+        <span>Cart</span>
+        @if (cartCount > 0) {
+          <span class="cart-badge">{{ cartCount }}</span>
+        }
+      </a>
+
+      <a routerLink="/orders" routerLinkActive="active-link">Orders</a>
+      <a routerLink="/profile" routerLinkActive="active-link">Profile</a>
+    }
+  </div>
+
+  <div class="nav-right">
+    @if (!isLoggedIn) {
+      <a routerLink="/register" class="outline-btn">Sign up</a>
+      <a routerLink="/login" class="filled-btn">Get started</a>
+    }
+
+    @if (isLoggedIn) {
+      <span class="user-pill">{{ currentUser?.name }}</span>
+      <button type="button" class="filled-btn logout-btn" (click)="logout()">
+        Logout
+      </button>
+    }
+  </div>
+</nav>

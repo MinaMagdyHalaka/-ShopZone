@@ -1,0 +1,69 @@
+<div class="product-detail-page">
+  @if (successMessage) {
+    <div class="message-box success-box">
+      <p>{{ successMessage }}</p>
+    </div>
+  }
+
+  @if (isLoading) {
+    <div class="message-box">
+      <p>Loading product details...</p>
+    </div>
+  } @else {
+    @if (errorMessage) {
+      <div class="message-box error-box">
+        <p>{{ errorMessage }}</p>
+        <a routerLink="/products">Back to Products</a>
+      </div>
+    } @else if (product) {
+      <div class="product-detail-card">
+        <div class="product-image">
+          <img [src]="product.image" [alt]="product.name" />
+        </div>
+
+        <div class="product-content">
+          <p class="category">{{ product.category }}</p>
+          <h2>{{ product.name }}</h2>
+          <p class="price">{{ product.price }} EGP</p>
+          <p class="rating">Star {{ product.rating }}</p>
+
+          @if (product.stock === 0) {
+            <span class="stock-badge out-of-stock">Out of Stock</span>
+          } @else {
+            <span class="stock-badge in-stock">In Stock: {{ product.stock }}</span>
+          }
+
+          <div class="quantity-box">
+            <label for="quantity">Quantity</label>
+            <input
+              id="quantity"
+              type="number"
+              [(ngModel)]="quantity"
+              [min]="1"
+              [max]="product.stock"
+              [disabled]="product.stock === 0"
+            />
+
+            @if (product.stock > 0 && isQuantityInvalid) {
+              <small class="error-text">
+                Quantity must be between 1 and {{ product.stock }}
+              </small>
+            }
+          </div>
+
+          <div class="actions">
+            <button
+              type="button"
+              (click)="addToCart()"
+              [disabled]="product.stock === 0 || isQuantityInvalid"
+            >
+              Add to Cart
+            </button>
+
+            <a routerLink="/products" class="back-btn">Back to Products</a>
+          </div>
+        </div>
+      </div>
+    }
+  }
+</div>
