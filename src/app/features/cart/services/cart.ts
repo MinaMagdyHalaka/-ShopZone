@@ -1,94 +1,92 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, forkJoin, Observable, of, switchMap, tap } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { CartItem } from '../models/cart-item.model';
 import { Product } from '../../products/models/product.model';
 import { AuthService } from '../../auth/services/auth';
+import { BrowserStoreService } from '../../../core/services/browser-store';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CartService {
-  private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
-  private readonly apiUrl = 'http://localhost:3000/cart';
+  private readonly browserStore = inject(BrowserStoreService);
 
   private readonly cartCountSubject = new BehaviorSubject<number>(0);
   cartCount$ = this.cartCountSubject.asObservable();
 
   getCartItems(): Observable<CartItem[]> {
     const userId = this.authService.getUserId();
-    return this.http.get<CartItem[]>(`${this.apiUrl}?userId=${userId}`);
+    return of(this.browserStore.data.cart.filter((item) => item.userId === userId));
   }
 
   loadCartCount(): void {
-    this.getCartItems().subscribe({
-      next: (items) => {
-        const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
-        this.cartCountSubject.next(totalCount);
-      },
-      error: () => {
-        this.cartCountSubject.next(0);
-      }
-    });
+    const userId = this.authService.getUserId();
+    const totalCount = this.browserStore.data.cart
+      .filter((item) => item.userId === userId)
+      .reduce((sum, item) => sum + item.quantity, 0);
+
+    this.cartCountSubject.next(totalCount);
   }
 
   addToCart(product: Product, quantity: number): Observable<CartItem> {
     const userId = this.authService.getUserId();
+    const data = this.browserStore.data;
+    const existingItem = data.cart.find(
+      (item) => item.userId === userId && item.productId === product.id
+    );
 
-    return this.http
-      .get<CartItem[]>(`${this.apiUrl}?userId=${userId}&productId=${product.id}`)
-      .pipe(
-        switchMap((existingItems) => {
-          if (existingItems.length > 0) {
-            const existingItem = existingItems[0];
-            const updatedQuantity = existingItem.quantity + quantity;
+    if (existingItem) {
+      existingItem.quantity += quantity;
+      this.browserStore.save(data);
+      this.loadCartCount();
 
-            return this.http.patch<CartItem>(`${this.apiUrl}/${existingItem.id}`, {
-              quantity: updatedQuantity
-            });
-          }
+      return of(existingItem);
+    }
 
-          const newItem = {
-            userId: userId!,
-            productId: product.id,
-            quantity,
-            name: product.name,
-            price: product.price
-          };
+    const newItem: CartItem = {
+      id: this.browserStore.createId('cart'),
+      userId: userId!,
+      productId: product.id,
+      quantity,
+      name: product.name,
+      price: product.price
+    };
 
-          return this.http.post<CartItem>(this.apiUrl, newItem);
-        }),
-        tap(() => this.loadCartCount())
-      );
+    data.cart.push(newItem);
+    this.browserStore.save(data);
+    this.loadCartCount();
+
+    return of(newItem);
   }
 
   updateQuantity(cartItemId: string, quantity: number): Observable<CartItem> {
-    return this.http.patch<CartItem>(`${this.apiUrl}/${cartItemId}`, { quantity }).pipe(
-      tap(() => this.loadCartCount())
-    );
+    const data = this.browserStore.data;
+    const item = data.cart.find((cartItem) => cartItem.id === cartItemId) as CartItem;
+
+    item.quantity = quantity;
+    this.browserStore.save(data);
+    this.loadCartCount();
+
+    return of(item);
   }
 
   removeFromCart(cartItemId: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${cartItemId}`).pipe(
-      tap(() => this.loadCartCount())
-    );
+    const data = this.browserStore.data;
+    data.cart = data.cart.filter((item) => item.id !== cartItemId);
+    this.browserStore.save(data);
+    this.loadCartCount();
+
+    return of(void 0);
   }
 
   clearCart(): Observable<void[]> {
-    return this.getCartItems().pipe(
-      switchMap((items) => {
-        if (items.length === 0) {
-          return of([]);
-        }
+    const userId = this.authService.getUserId();
+    const data = this.browserStore.data;
+    data.cart = data.cart.filter((item) => item.userId !== userId);
+    this.browserStore.save(data);
+    this.cartCountSubject.next(0);
 
-        const requests = items.map((item) =>
-          this.http.delete<void>(`${this.apiUrl}/${item.id}`)
-        );
-
-        return forkJoin(requests);
-      }),
-      tap(() => this.cartCountSubject.next(0))
-    );
+    return of([]);
   }
 }

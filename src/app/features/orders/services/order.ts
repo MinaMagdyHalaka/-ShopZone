@@ -1,33 +1,49 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { Order } from '../models/order.model';
 import { AuthService } from '../../auth/services/auth';
+import { BrowserStoreService } from '../../../core/services/browser-store';
 
 @Injectable({
   providedIn: 'root'
 })
 export class OrderService {
-  private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
-  private readonly apiUrl = 'http://localhost:3000/orders';
+  private readonly browserStore = inject(BrowserStoreService);
 
   getOrders(): Observable<Order[]> {
     const userId = this.authService.getUserId();
-    return this.http.get<Order[]>(`${this.apiUrl}?userId=${userId}`);
+    return of(this.browserStore.data.orders.filter((order) => order.userId === userId));
   }
 
   placeOrder(order: Omit<Order, 'id'>): Observable<Order> {
-    return this.http.post<Order>(this.apiUrl, order);
+    const data = this.browserStore.data;
+    const newOrder: Order = {
+      ...order,
+      id: this.browserStore.createId('order')
+    };
+
+    data.orders.unshift(newOrder);
+    this.browserStore.save(data);
+
+    return of(newOrder);
   }
 
   cancelOrder(orderId: string): Observable<Order> {
-    return this.http.patch<Order>(`${this.apiUrl}/${orderId}`, {
-      status: 'cancelled'
-    });
+    const data = this.browserStore.data;
+    const order = data.orders.find((item) => item.id === orderId) as Order;
+
+    order.status = 'cancelled';
+    this.browserStore.save(data);
+
+    return of(order);
   }
 
   removeOrder(orderId: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${orderId}`);
+    const data = this.browserStore.data;
+    data.orders = data.orders.filter((order) => order.id !== orderId);
+    this.browserStore.save(data);
+
+    return of(void 0);
   }
 }

@@ -1,24 +1,27 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { Product } from '../models/product.model';
+import { BrowserStoreService } from '../../../core/services/browser-store';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ProductService {
-  private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:3000/products';
+  private readonly browserStore = inject(BrowserStoreService);
 
   getAllProducts(): Observable<Product[]> {
-    return this.http.get<Product[]>(this.apiUrl);
+    return of(this.browserStore.data.products);
   }
 
   getProductById(id: string): Observable<Product> {
-    return this.http.get<Product>(`${this.apiUrl}/${id}`);
+    const product = this.browserStore.data.products.find((item) => item.id === id);
+    return of(product as Product);
   }
 
   getByCategory(category: string): Observable<Product[]> {
-    return this.http.get<Product[]>(`${this.apiUrl}?category=${category}`);
+    const products = this.browserStore.data.products.filter(
+      (product) => product.category === category
+    );
+    return of(products);
   }
 }
